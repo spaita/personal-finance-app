@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pocket Wallet — Personal Finance Manager</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👛</text></svg>">
+</head>
+<body>
+    <div id="app">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-icon">
+                <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="2" y="8" width="32" height="22" rx="4" fill="url(#walletGrad)" stroke="#8B7D6B" stroke-width="1.5"/>
+                    <rect x="2" y="8" width="32" height="8" rx="4" fill="#8B7D6B" opacity="0.12"/>
+                    <rect x="22" y="16" width="12" height="8" rx="3" fill="#FAF5EE" stroke="#8B7D6B" stroke-width="1"/>
+                    <circle cx="27" cy="20" r="1.5" fill="#6B5D4D"/>
+                    <path d="M8 8V7a4 4 0 0 1 4-4h12" stroke="#8B7D6B" stroke-width="1.5" stroke-linecap="round"/>
+                    <defs>
+                        <linearGradient id="walletGrad" x1="2" y1="8" x2="34" y2="30" gradientUnits="userSpaceOnUse">
+                            <stop stop-color="#F5EDE3"/>
+                            <stop offset="1" stop-color="#E8DDD0"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+            </div>
+            <h1 class="app-title">POCKET WALLET</h1>
+            <div class="title-accent"></div>
+            <p class="subtitle">Personal Finance Manager</p>
+            <button class="dark-mode-toggle" id="dark-mode-toggle" onclick="toggleDarkMode()" title="Toggle dark mode">
+                <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+                <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            </button>
+        </header>
+
+        <!-- Balance + Chart Row -->
+        <section class="balance-chart-row">
+            <div class="balance-card">
+                <p class="balance-label">Current Balance</p>
+                <h2 class="balance-amount" id="balance">$0.00</h2>
+                <div class="balance-row">
+                    <div class="income-box">
+                        <span class="arrow up">
+                            <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 2L10 7H2L6 2Z" fill="currentColor"/></svg>
+                        </span>
+                        <div>
+                            <p class="small-label">Income</p>
+                            <p class="small-amount" id="total-income">$0.00</p>
+                        </div>
+                    </div>
+                    <div class="expense-box">
+                        <span class="arrow down">
+                            <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 10L2 5H10L6 10Z" fill="currentColor"/></svg>
+                        </span>
+                        <div>
+                            <p class="small-label">Expenses</p>
+                            <p class="small-amount" id="total-expenses">$0.00</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="mini-chart-card">
+                <p class="mini-chart-label">Expenses by Category</p>
+                <div class="mini-chart" id="mini-category-chart">
+                    <div class="mini-chart-empty">No data yet</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 50/30/20 Rule Section -->
+        <section class="rule-section">
+            <div class="rule-header">
+                <h3>50 / 30 / 20 Rule</h3>
+                <p class="rule-subtitle">Budget your after-tax income: <span class="rule-tag needs">50% Needs</span> <span class="rule-tag wants">30% Wants</span> <span class="rule-tag savings">20% Savings</span></p>
+            </div>
+            <div id="rule-503020" class="rule-content">
+                <div class="rule-empty">
+                    <p>Add income to see your 50/30/20 breakdown</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Big Action Buttons -->
+        <section class="action-buttons">
+            <button class="big-btn income-btn" onclick="openModal('income')">
+                <span class="btn-icon">+</span>
+                <span class="btn-text">Add Income</span>
+            </button>
+            <button class="big-btn expense-btn" onclick="openModal('expense')">
+                <span class="btn-icon">&minus;</span>
+                <span class="btn-text">Add Expense</span>
+            </button>
+        </section>
+
+        <!-- Navigation Tabs -->
+        <nav class="tab-nav">
+            <button class="tab active" data-tab="transactions" onclick="switchTab('transactions')">Transactions</button>
+            <button class="tab" data-tab="recurring" onclick="switchTab('recurring')">Recurring</button>
+            <button class="tab" data-tab="budgets" onclick="switchTab('budgets')">Budgets</button>
+            <button class="tab" data-tab="charts" onclick="switchTab('charts')">Charts</button>
+        </nav>
+
+        <!-- Transactions Tab -->
+        <section class="tab-content active" id="tab-transactions">
+            <div class="section-header">
+                <h3>Recent Transactions</h3>
+                <div class="filter-row">
+                    <select id="filter-type" class="filter-select" onchange="renderTransactions()">
+                        <option value="all">All</option>
+                        <option value="income">Income</option>
+                        <option value="expense">Expenses</option>
+                    </select>
+                    <select id="filter-category" class="filter-select" onchange="renderTransactions()">
+                        <option value="all">All Categories</option>
+                    </select>
+                </div>
+            </div>
+            <!-- Search Bar -->
+            <div class="search-bar">
+                <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="search-input" class="search-input" placeholder="Search transactions..." oninput="renderTransactions()">
+                <button class="search-clear" id="search-clear" onclick="clearSearch()" title="Clear search">&times;</button>
+            </div>
+            <div id="transactions-list" class="transactions-list">
+                <div class="empty-state">
+                    <p class="empty-icon">—</p>
+                    <p>No transactions yet</p>
+                    <p class="empty-hint">Tap a button above to get started</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Recurring Tab -->
+        <section class="tab-content" id="tab-recurring">
+            <div class="section-header">
+                <h3>Recurring Transactions</h3>
+                <button class="big-btn budget-add-btn" onclick="openRecurringModal()">
+                    <span class="btn-icon">+</span>
+                    <span class="btn-text">Add Recurring</span>
+                </button>
+            </div>
+            <p class="recurring-hint">Recurring transactions are automatically added when you open the app — weekly, bi-weekly, or monthly.</p>
+            <div id="recurring-list" class="recurring-list">
+                <div class="empty-state">
+                    <p class="empty-icon">—</p>
+                    <p>No recurring transactions</p>
+                    <p class="empty-hint">Set up monthly bills or income to auto-add them</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Budgets Tab -->
+        <section class="tab-content" id="tab-budgets">
+            <div class="section-header">
+                <h3>Monthly Budgets</h3>
+                <button class="big-btn budget-add-btn" onclick="openBudgetModal()">
+                    <span class="btn-icon">+</span>
+                    <span class="btn-text">Set Budget</span>
+                </button>
+            </div>
+            <div id="budgets-list" class="budgets-list">
+                <div class="empty-state">
+                    <p class="empty-icon">—</p>
+                    <p>No budgets set yet</p>
+                    <p class="empty-hint">Set a budget to track your spending</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Charts Tab -->
+        <section class="tab-content" id="tab-charts">
+            <div class="chart-section">
+                <h3>Spending by Category</h3>
+                <div class="chart-container" id="category-chart">
+                    <div class="empty-state">
+                        <p class="empty-icon">—</p>
+                        <p>Add some expenses to see your chart</p>
+                    </div>
+                </div>
+            </div>
+            <div class="chart-section">
+                <h3>Monthly Overview — Last 6 Months</h3>
+                <div class="chart-container" id="monthly-chart">
+                    <div class="empty-state">
+                        <p class="empty-icon">—</p>
+                        <p>Add transactions to see monthly trends</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <div class="footer-actions">
+                <button class="big-btn export-btn" onclick="exportToCSV()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    <span class="btn-text">Export CSV</span>
+                </button>
+                <button class="big-btn danger-btn" onclick="confirmClearData()">
+                    <span class="btn-text">Clear All Data</span>
+                </button>
+            </div>
+            <p class="footer-note">Data is stored locally in your browser</p>
+        </footer>
+    </div>
+
+    <!-- Transaction Modal -->
+    <div class="modal-overlay" id="transaction-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="modal-title">Add Transaction</h3>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <form id="transaction-form" onsubmit="saveTransaction(event)">
+                <input type="hidden" id="tx-type" value="income">
+                <input type="hidden" id="tx-edit-id" value="">
+
+                <div class="form-group">
+                    <label for="tx-description">Description</label>
+                    <input type="text" id="tx-description" placeholder="e.g., Grocery shopping" required class="big-input">
+                </div>
+
+                <div class="form-group">
+                    <label for="tx-amount">Amount ($)</label>
+                    <input type="number" id="tx-amount" placeholder="0.00" step="0.01" min="0.01" required class="big-input">
+                </div>
+
+                <div class="form-group">
+                    <label for="tx-category">Category</label>
+                    <select id="tx-category" required class="big-input">
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="tx-date">Date</label>
+                    <input type="date" id="tx-date" required class="big-input">
+                </div>
+
+                <button type="submit" class="big-btn submit-btn" id="modal-submit-btn">
+                    <span class="btn-text">Save Transaction</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Budget Modal -->
+    <div class="modal-overlay" id="budget-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Set Monthly Budget</h3>
+                <button class="close-btn" onclick="closeBudgetModal()">&times;</button>
+            </div>
+            <form id="budget-form" onsubmit="saveBudget(event)">
+                <div class="form-group">
+                    <label for="budget-category">Category</label>
+                    <select id="budget-category" required class="big-input">
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="budget-amount">Monthly Limit ($)</label>
+                    <input type="number" id="budget-amount" placeholder="0.00" step="0.01" min="0.01" required class="big-input">
+                </div>
+
+                <button type="submit" class="big-btn submit-btn">
+                    <span class="btn-text">Save Budget</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Confirm Modal -->
+    <div class="modal-overlay" id="confirm-modal">
+        <div class="modal confirm-modal">
+            <div class="modal-header">
+                <h3>Are you sure?</h3>
+            </div>
+            <p class="confirm-text">This will permanently delete all your transactions and budgets.</p>
+            <div class="confirm-buttons">
+                <button class="big-btn cancel-btn" onclick="closeConfirmModal()">
+                    <span class="btn-text">Cancel</span>
+                </button>
+                <button class="big-btn danger-btn" onclick="clearAllData()">
+                    <span class="btn-text">Delete Everything</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recurring Modal -->
+    <div class="modal-overlay" id="recurring-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Add Recurring Transaction</h3>
+                <button class="close-btn" onclick="closeRecurringModal()">&times;</button>
+            </div>
+            <form id="recurring-form" onsubmit="saveRecurring(event)">
+                <div class="form-group">
+                    <label>Type</label>
+                    <div class="toggle-row">
+                        <button type="button" class="toggle-btn active" id="rec-type-income" onclick="setRecurringType('income')">Income</button>
+                        <button type="button" class="toggle-btn" id="rec-type-expense" onclick="setRecurringType('expense')">Expense</button>
+                    </div>
+                </div>
+                <input type="hidden" id="rec-type" value="income">
+
+                <div class="form-group">
+                    <label for="rec-description">Description</label>
+                    <input type="text" id="rec-description" placeholder="e.g., Monthly rent" required class="big-input">
+                </div>
+
+                <div class="form-group">
+                    <label for="rec-amount">Amount ($)</label>
+                    <input type="number" id="rec-amount" placeholder="0.00" step="0.01" min="0.01" required class="big-input">
+                </div>
+
+                <div class="form-group">
+                    <label for="rec-category">Category</label>
+                    <select id="rec-category" required class="big-input">
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="rec-frequency">Frequency</label>
+                    <select id="rec-frequency" required class="big-input">
+                        <option value="weekly">Weekly</option>
+                        <option value="biweekly">Bi-weekly</option>
+                        <option value="monthly" selected>Monthly</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="big-btn submit-btn">
+                    <span class="btn-text">Save Recurring</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
